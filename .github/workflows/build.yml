@@ -2,7 +2,7 @@ name: build
 on: [push, workflow_dispatch]
 jobs:
   apk:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -12,6 +12,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+      - name: Patch hidden API
+        run: |
+          sed -i 's/Settings\.ACTION_ACCESSIBILITY_DETAILS_SETTINGS/"android.settings.ACCESSIBILITY_DETAILS_SETTINGS"/g' app/src/main/java/com/venice/s2vision/MainActivity.kt
+          grep -n "ACCESSIBILITY" app/src/main/java/com/venice/s2vision/MainActivity.kt || true
       - run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
