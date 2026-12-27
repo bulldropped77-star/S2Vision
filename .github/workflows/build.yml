@@ -14,8 +14,14 @@ jobs:
           gradle-version: '8.7'
       - name: Patch hidden API
         run: |
-          sed -i 's/Settings\.ACTION_ACCESSIBILITY_DETAILS_SETTINGS/"android.settings.ACCESSIBILITY_DETAILS_SETTINGS"/g' app/src/main/java/com/venice/s2vision/MainActivity.kt
-          grep -n "ACCESSIBILITY" app/src/main/java/com/venice/s2vision/MainActivity.kt || true
+          FILE=app/src/main/java/com/venice/s2vision/MainActivity.kt
+          echo "--- before ---"
+          grep -n "ACCESSIBILITY_DETAILS_SETTINGS" "$FILE" || true
+          sed -i -E '/^[[:space:]]*import .*ACTION_ACCESSIBILITY_DETAILS_SETTINGS/d' "$FILE"
+          sed -i -E 's/(android\.provider\.)?Settings\.ACTION_ACCESSIBILITY_DETAILS_SETTINGS/"android.settings.ACCESSIBILITY_DETAILS_SETTINGS"/g' "$FILE"
+          sed -i -E 's/ACTION_ACCESSIBILITY_DETAILS_SETTINGS/"android.settings.ACCESSIBILITY_DETAILS_SETTINGS"/g' "$FILE"
+          echo "--- after ---"
+          grep -n "ACCESSIBILITY_DETAILS_SETTINGS" "$FILE" || true
       - run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
